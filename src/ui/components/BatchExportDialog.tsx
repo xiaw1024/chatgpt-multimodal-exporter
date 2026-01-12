@@ -6,6 +6,8 @@ import { runBatchExport } from '../../batchExport';
 import { Project, Task } from '../../types';
 import { Checkbox } from './Checkbox';
 import { toast } from 'sonner';
+import { fetchConversation } from '../../api';
+import { generateHTML } from '../../htmlGenerator';
 
 interface BatchExportDialogProps {
     onClose: () => void;
@@ -206,6 +208,26 @@ export function BatchExportDialog({ onClose }: BatchExportDialogProps) {
         statusText.value = '请求取消中…';
     };
 
+    const handlePreview = async (e: Event, convId: string, projectId: string | null) => {
+        e.stopPropagation();
+        try {
+            toast.message('正在加载预览...', { duration: 1500 });
+            const data = await fetchConversation(convId, projectId || undefined);
+            const html = generateHTML(data, []);
+            const win = window.open('', '_blank');
+            if (win) {
+                win.document.open();
+                win.document.write(html);
+                win.document.close();
+            } else {
+                toast.error('无法打开预览窗口');
+            }
+        } catch (err: any) {
+            console.error('预览失败', err);
+            toast.error('预览失败: ' + (err.message || String(err)));
+        }
+    };
+
     return (
         <div className="cgptx-modal" onClick={(e) => e.target === e.currentTarget && onClose()}>
             <div className="cgptx-modal-box">
@@ -280,7 +302,16 @@ export function BatchExportDialog({ onClose }: BatchExportDialogProps) {
                                                     checked={selectedSet.value.has(key)}
                                                     onChange={() => toggleItemSelect(key)}
                                                 />
-                                                <div></div>
+                                                <div
+                                                    style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                                                    title="预览"
+                                                    onClick={(e) => handlePreview(e, item.id, group.projectId)}
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                        <circle cx="12" cy="12" r="3"></circle>
+                                                    </svg>
+                                                </div>
                                                 <div>
                                                     <div className="title">{item.title || item.id}</div>
                                                 </div>

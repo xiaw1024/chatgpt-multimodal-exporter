@@ -6,6 +6,7 @@ import { useAutoSave } from '../hooks/useAutoSave';
 import { StatusPanel } from './StatusPanel';
 import { ExportJsonButton } from './ExportJsonButton';
 import { DownloadFilesButton } from './DownloadFilesButton';
+import { PreviewButton } from './PreviewButton';
 import { ActionButtons } from './ActionButtons';
 import { Conversation } from '../../types';
 
@@ -62,6 +63,10 @@ export function FloatingEntry() {
         <DownloadFilesButton
           refreshCredStatus={refreshCredStatus}
           cachedData={lastConvData.current}
+          onDataFetched={updateCache}
+        />
+        <PreviewButton
+          refreshCredStatus={refreshCredStatus}
           onDataFetched={updateCache}
         />
         <ActionButtons autoSaveState={autoSaveState} />
