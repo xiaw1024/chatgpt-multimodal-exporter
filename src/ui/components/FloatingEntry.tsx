@@ -6,14 +6,16 @@ import { useAutoSave } from '../hooks/useAutoSave';
 import { StatusPanel } from './StatusPanel';
 import { ExportJsonButton } from './ExportJsonButton';
 import { DownloadFilesButton } from './DownloadFilesButton';
-import { PreviewButton } from './PreviewButton';
 import { ActionButtons } from './ActionButtons';
 import { Conversation } from '../../types';
+import { useState } from 'preact/hooks';
+import { LocalHistoryExplorer } from './LocalHistoryExplorer';
 
 export function FloatingEntry() {
   const { status, refreshCredStatus } = useCredentialStatus();
   // Use new hook
   const autoSaveState = useAutoSave();
+  const [showExplorer, setShowExplorer] = useState(false);
 
   // Shared cache for conversation data to optimize fetches between buttons
   const lastConvData = useRef<Conversation | null>(null);
@@ -65,12 +67,20 @@ export function FloatingEntry() {
           cachedData={lastConvData.current}
           onDataFetched={updateCache}
         />
-        <PreviewButton
-          refreshCredStatus={refreshCredStatus}
-          onDataFetched={updateCache}
-        />
+        <button
+          id="cgptx-mini-btn"
+          className="cgptx-mini-btn"
+          title="预览本地历史"
+          onClick={() => setShowExplorer(true)}
+        >
+             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+        </button>
         <ActionButtons autoSaveState={autoSaveState} />
       </div>
+      {showExplorer && <LocalHistoryExplorer onClose={() => setShowExplorer(false)} />}
     </div>
   );
 }
