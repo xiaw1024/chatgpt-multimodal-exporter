@@ -31,5 +31,6 @@ export interface ExportedAttachment {
     original_name?: string;
     saved_as?: string;
     mime?: string;
+    _overriddenUrl?: string;
     [key: string]: any;
 }

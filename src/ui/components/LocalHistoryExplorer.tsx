@@ -25,6 +25,15 @@ export function LocalHistoryExplorer({ onClose }: LocalHistoryExplorerProps) {
     const previewContent = useSignal<string>('');
     const loading = useSignal(true);
     const error = useSignal<string | null>(null);
+    const activeBlobUrls = useSignal<string[]>([]);
+
+    // Cleanup Blob URLs on unmount or selection change
+    useEffect(() => {
+        return () => {
+            activeBlobUrls.value.forEach(url => URL.revokeObjectURL(url));
+            activeBlobUrls.value = [];
+        };
+    }, []);
 
     // Initial load
     useEffect(() => {
@@ -157,6 +166,10 @@ export function LocalHistoryExplorer({ onClose }: LocalHistoryExplorerProps) {
     const selectConversation = async (item: TreeItem) => {
         if (item.kind !== 'directory') return;
 
+        // Cleanup previous URLs
+        activeBlobUrls.value.forEach(url => URL.revokeObjectURL(url));
+        activeBlobUrls.value = [];
+
         selectedItem.value = item;
         previewContent.value = '加载中...';
 
@@ -178,8 +191,31 @@ export function LocalHistoryExplorer({ onClose }: LocalHistoryExplorerProps) {
                     if (Array.isArray(meta.attachments)) {
                         attachments = meta.attachments;
                     }
+
+                    // Try to load attachment files for preview
+                    const attDirHandle = await (item.handle as FileSystemDirectoryHandle).getDirectoryHandle('attachments').catch(() => null);
+                    if (attDirHandle && attachments.length > 0) {
+                        const newBlobUrls: string[] = [];
+                        // Iterate over files in attachments directory
+                        // @ts-ignore
+                        for await (const [name, handle] of attDirHandle.entries()) {
+                             if (handle.kind === 'file') {
+                                 // Find matching attachment in metadata
+                                 // Metadata usually stores 'name' as saved filename
+                                 const matchedAtt = attachments.find(a => a.name === name || a.saved_as === name);
+                                 if (matchedAtt) {
+                                     const file = await handle.getFile();
+                                     const blobUrl = URL.createObjectURL(file);
+                                     newBlobUrls.push(blobUrl);
+                                     matchedAtt._overriddenUrl = blobUrl;
+                                 }
+                             }
+                        }
+                        activeBlobUrls.value = newBlobUrls;
+                    }
+
                 } catch (metaErr) {
-                    // ignore missing metadata
+                    // ignore missing metadata or attachments folder
                 }
 
                 const html = generateHTML(conversation, attachments);
