@@ -2,6 +2,7 @@ import { useEffect } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { getRootHandle, readFile } from '../../fileSystem';
 import { Cred } from '../../cred';
+import { generateHTML } from '../../htmlGenerator';
 
 interface LocalHistoryExplorerProps {
     onClose: () => void;
@@ -166,12 +167,26 @@ export function LocalHistoryExplorer({ onClose }: LocalHistoryExplorerProps) {
         } catch (e) {
             console.warn('No HTML found, trying JSON...');
              try {
-                // Fallback: Read JSON and generate HTML?
-                // For now, just show error or raw JSON
+                // Fallback: Read JSON and generate HTML on the fly
                 const jsonStr = await readFile(item.handle as FileSystemDirectoryHandle, 'conversation.json');
-                previewContent.value = `<pre>${jsonStr}</pre>`; // TODO: integrate generateHTML
+                const conversation = JSON.parse(jsonStr);
+
+                let attachments: any[] = [];
+                try {
+                    const metaStr = await readFile(item.handle as FileSystemDirectoryHandle, 'metadata.json');
+                    const meta = JSON.parse(metaStr);
+                    if (Array.isArray(meta.attachments)) {
+                        attachments = meta.attachments;
+                    }
+                } catch (metaErr) {
+                    // ignore missing metadata
+                }
+
+                const html = generateHTML(conversation, attachments);
+                previewContent.value = html;
             } catch (jsonErr) {
-                previewContent.value = '<div style="padding:20px; text-align:center;">无法读取 conversation.html 或 conversation.json</div>';
+                console.error('Failed to parse JSON or generate HTML', jsonErr);
+                previewContent.value = '<div style="padding:20px; text-align:center;">无法读取或解析 conversation.json，也无 conversation.html</div>';
             }
         }
     };
