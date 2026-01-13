@@ -9,7 +9,7 @@ function renderAttachments(atts: RenderedAttachment[]): string {
         if (a.isImage) {
             return `<img src="${a.url}" alt="${escapeHtml(a.name)}" />`;
         }
-        return `<a href="${a.url}" download="${a.name}" class="file-attachment">📎 ${escapeHtml(a.name)}</a>`;
+        return `<a href="${a.url}" download="${a.name}" target="_blank" class="file-attachment">📎 ${escapeHtml(a.name)}</a>`;
     }).join('')}
     </div>`;
 }

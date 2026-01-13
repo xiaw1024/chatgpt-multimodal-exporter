@@ -54,7 +54,7 @@ function collectMessageAttachments(
             normalized;
         if (!name) return;
 
-        const url = `attachments/${name}`;
+        const url = found._overriddenUrl || `attachments/${name}`;
         if (inlineKeys.has(url)) return;
 
         const uniq = `${found.file_id || found.id || found.pointer || normalized}:${name}`;
@@ -160,7 +160,7 @@ export function getRawMessageText(msg: any, allAttachments: ExportedAttachment[]
                 if (found) {
                     const filename = found.saved_as || found.name || 'image.png';
                     const originalName = found.original_name || found.name || 'Image';
-                    const relPath = `attachments/${filename}`;
+                    const relPath = found._overriddenUrl || `attachments/${filename}`;
                     textContent += `\n![${originalName}](${relPath})\n`;
                 }
             }
@@ -196,7 +196,7 @@ export function renderMessage(msg: any, allAttachments: ExportedAttachment[], ca
                     if (found) {
                         const filename = found.saved_as || found.name || 'image.png';
                         const originalName = found.original_name || found.name || 'Image';
-                        const relPath = `attachments/${filename}`;
+                    const relPath = found._overriddenUrl || `attachments/${filename}`;
                         inlineAttachmentKeys.add(fileId);
                         inlineAttachmentKeys.add(relPath);
                         if (role === 'user') {
@@ -289,7 +289,7 @@ export function renderMessage(msg: any, allAttachments: ExportedAttachment[], ca
                 if (found) {
                     const filename = found.saved_as || found.name || 'image.png';
                     const originalName = found.original_name || found.name || 'Generated Image';
-                    const relPath = `attachments/${filename}`;
+                    const relPath = found._overriddenUrl || `attachments/${filename}`;
                     return {
                         role: 'assistant',
                         htmlContent: `<div style="text-align:center; margin: 20px 0;"><img src="${relPath}" alt="${escapeHtml(originalName)}" style="max-width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);" /></div>`,

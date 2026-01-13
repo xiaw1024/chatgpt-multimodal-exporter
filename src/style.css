@@ -362,3 +362,111 @@
   color: #0369a1; 
   border-color: #bae6fd;
 }
+
+/* Local Explorer Styles */
+.cgptx-explorer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cgptx-explorer-window {
+    width: 90vw;
+    height: 90vh;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.cgptx-explorer-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f9fafb;
+}
+
+.cgptx-explorer-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #1f2937;
+}
+
+.cgptx-explorer-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+.cgptx-explorer-sidebar {
+    width: 320px;
+    border-right: 1px solid #e5e7eb;
+    overflow-y: auto;
+    background: #f9fafb;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+}
+
+.cgptx-explorer-preview {
+    flex: 1;
+    background: #fff;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.cgptx-explorer-preview iframe {
+    flex: 1;
+}
+
+.explorer-tree-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    user-select: none;
+    color: #374151;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.explorer-tree-item:hover {
+    background: #e5e7eb;
+}
+
+.explorer-tree-item.selected {
+    background: #bfdbfe;
+    color: #1e40af;
+    font-weight: 500;
+}
+
+.explorer-tree-item .icon {
+    font-size: 16px;
+    opacity: 0.7;
+}
+
+.explorer-tree-item .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #9ca3af;
+    font-size: 1.1em;
+}
